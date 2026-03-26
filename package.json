@@ -1,0 +1,21 @@
+{
+  "name": "realestate-ai-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Exhibition-grade Conversational AI Real Estate Sales Agent",
+  "workspaces": [
+    "packages/frontend"
+  ],
+  "scripts": {
+    "dev": "concurrently -n FE,BE -c cyan,green \"npm run dev:frontend\" \"npm run dev:backend\"",
+    "dev:frontend": "cd packages/frontend && npm run dev",
+    "dev:backend": "cd packages/backend && python main.py",
+    "build": "cd packages/frontend && npm run build",
+    "seed": "cd packages/backend && python -m db.seed",
+    "setup": "npm install && cd packages/backend && pip install -r requirements.txt",
+    "start": "./startup.sh"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}

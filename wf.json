@@ -1,0 +1,100 @@
+{
+  "id": "simple-flux-gguf-fixed",
+  "nodes": [
+    {
+      "id": 1,
+      "type": "UnetLoaderGGUF",
+      "pos": [-400, 100],
+      "size": [280, 120],
+      "widgets_values": ["flux2-dev-Q4_K_M.gguf"],
+      "outputs": [{ "name": "MODEL", "type": "MODEL", "links": [1] }]
+    },
+    {
+      "id": 2,
+      "type": "DualCLIPLoaderGGUF",
+      "pos": [0, 100],
+      "size": [300, 160],
+      "widgets_values": ["clip_l.safetensors", "t5xxl_fp16.safetensors", "flux"],
+      "outputs": [{ "name": "CLIP", "type": "CLIP", "links": [2, 3] }]
+    },
+    {
+      "id": 3,
+      "type": "VAELoader",
+      "pos": [350, 400],
+      "size": [250, 100],
+      "widgets_values": ["ae.safetensors"],
+      "outputs": [{ "name": "VAE", "type": "VAE", "links": [4] }]
+    },
+    {
+      "id": 4,
+      "type": "CLIPTextEncode",
+      "pos": [-350, 300],
+      "size": [350, 180],
+      "inputs": [{ "name": "clip", "type": "CLIP", "link": 2 }],
+      "outputs": [{ "name": "CONDITIONING", "type": "CONDITIONING", "links": [5] }],
+      "widgets_values": ["a beautiful photorealistic portrait of a young Indian woman in Mumbai, detailed face, natural lighting, cinematic"]
+    },
+    {
+      "id": 5,
+      "type": "CLIPTextEncode",
+      "pos": [50, 300],
+      "size": [300, 180],
+      "inputs": [{ "name": "clip", "type": "CLIP", "link": 3 }],
+      "outputs": [{ "name": "CONDITIONING", "type": "CONDITIONING", "links": [6] }],
+      "widgets_values": [""]
+    },
+    {
+      "id": 6,
+      "type": "EmptyLatentImage",
+      "pos": [400, 100],
+      "size": [250, 140],
+      "widgets_values": [896, 1152, 1],
+      "outputs": [{ "name": "LATENT", "type": "LATENT", "links": [7] }]
+    },
+    {
+      "id": 7,
+      "type": "KSampler",
+      "pos": [-100, 550],
+      "size": [280, 320],
+      "inputs": [
+        { "name": "model", "type": "MODEL", "link": 1 },
+        { "name": "positive", "type": "CONDITIONING", "link": 5 },
+        { "name": "negative", "type": "CONDITIONING", "link": 6 },
+        { "name": "latent_image", "type": "LATENT", "link": 7 }
+      ],
+      "outputs": [{ "name": "LATENT", "type": "LATENT", "links": [8] }],
+      "widgets_values": [123456, "randomize", 25, 1.0, "euler", "beta", 1.0]
+    },
+    {
+      "id": 8,
+      "type": "VAEDecode",
+      "pos": [650, 550],
+      "size": [220, 100],
+      "inputs": [
+        { "name": "samples", "type": "LATENT", "link": 8 },
+        { "name": "vae", "type": "VAE", "link": 4 }
+      ],
+      "outputs": [{ "name": "IMAGE", "type": "IMAGE", "links": [9] }]
+    },
+    {
+      "id": 9,
+      "type": "SaveImage",
+      "pos": [900, 550],
+      "size": [250, 100],
+      "inputs": [{ "name": "images", "type": "IMAGE", "link": 9 }],
+      "widgets_values": ["flux_gguf_test"]
+    }
+  ],
+  "links": [
+    [1, 1, 0, 7, 0, "MODEL"],
+    [2, 2, 0, 4, 0, "CLIP"],
+    [3, 2, 0, 5, 0, "CLIP"],
+    [4, 3, 0, 8, 1, "VAE"],
+    [5, 4, 0, 7, 1, "CONDITIONING"],
+    [6, 5, 0, 7, 2, "CONDITIONING"],
+    [7, 6, 0, 7, 3, "LATENT"],
+    [8, 7, 0, 8, 0, "LATENT"],
+    [9, 8, 0, 9, 0, "IMAGE"]
+  ],
+  "version": 0.4
+}

@@ -1,0 +1,13 @@
+node_modules/
+.next/
+__pycache__/
+*.pyc
+.env
+*.db
+venv/
+.venv/
+dist/
+.turbo/
+chroma_data/
+*.egg-info/
+.pytest_cache/
